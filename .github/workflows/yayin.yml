@@ -1,0 +1,34 @@
+name: Yayin
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: yayin
+jobs:
+  yayin:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dosyalari al
+        run: |
+          git clone -q --depth 1 -b malta https://github.com/infoskykingtourism-max/skyking-site /tmp/k
+          rsync -a --delete --exclude .git --exclude .github /tmp/k/ ./
+          git config user.name malta-clinics
+          git config user.email malta-clinics@users.noreply.github.com
+          git add -A
+          git diff --cached --quiet || (git commit -qm "Site" && git push -q)
+          mkdir /tmp/s && rsync -a --exclude .git --exclude .github ./ /tmp/s/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: /tmp/s
+      - id: d
+        uses: actions/deploy-pages@v4
